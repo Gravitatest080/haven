@@ -1,159 +1,140 @@
-
-# 🏡 Haven: Getting Started
-
-**Your own private chat app, running on your own server.** 🔒
-No cloud. No Docker. No accounts with big companies. Just you and your people.
-
+Haven 5.3
+Private, encrypted, self-hosted chat for your own network.
+Haven runs on a single Ubuntu (or Debian) server and gives you a Discord/Slack-style
+chat — rooms, private channels, DMs, polls, reactions, voice messages, files — that
+nobody outside your network can reach, and no third party can ever see. Direct
+messages are end-to-end encrypted in your browser; the server only ever stores
+scrambled data.
+Everything installs with one command, from apt packages only. No Docker,
+no cloud, no tracking.
 ---
-
-## 🚀 Install in 3 steps
-
-You need an **Ubuntu server** and a few minutes. ⏱️
-
-**1️⃣ Get the files**
-
+Install
+On a fresh Ubuntu 22.04 / 24.04 (or Debian) server:
 ```bash
-git clone https://github.com/Gravitatest080/haven.git
-cd haven
+sudo bash haven5.3.sh
 ```
-
-**2️⃣ Run the installer**
-
+That's it. The installer:
+Installs everything it needs (`python3`, Flask, Waitress, Pillow, nginx, OpenSSL)
+Creates a dedicated `haven` system user and private data folders
+Builds your own private certificate authority + HTTPS certificate
+Puts nginx in front so the app is reachable at `https://YOUR-SERVER:6060`
+Starts Haven as a hardened systemd service that comes back on boot
+Sets up nightly backups (keeps the newest 14)
+When it finishes it prints your address — open it on your phone or laptop.
+> **Upgrading?** Running `sudo bash haven5.3.sh` over an existing Haven install
+> keeps every account, message, DM, room, file and certificate. A safety backup
+> is taken automatically first, and the previous app is kept as a fallback copy.
+First time? The first account you create becomes the admin.
+Trusting the certificate
+The app runs HTTPS with its own certificate, so browsers show a warning the first
+time. That's expected. To make it go away permanently on each device:
+```
+https://YOUR-SERVER:6060/trust
+```
+That page has step-by-step instructions for iPhone, Android, Windows, Mac and Linux,
+plus a download button for the certificate. Trusting it also lets you install Haven
+as a home-screen app (it's a PWA).
+---
+What's included
+	
+💬 Public rooms	Anyone on the network can read and post
+🔒 Private rooms	Invite-only, hidden from everyone else
+🔐 Encrypted DMs	End-to-end encrypted in the browser (ECDH P-256 + AES-256-GCM). Private keys are wrapped with your password via PBKDF2 — the server can never read them
+🗳️ Polls	Single or multi-choice, live results
+👍 Reactions	One-tap emoji on any message
+📌 Pins & saved messages	Cross-room library
+🖼️ Photos	Auto re-encoded, EXIF stripped, dimensions checked (decompression-bomb guard)
+🎙️ Voice messages	Recorded in the browser, streamed as audio
+📎 Files	Up to 25 MB, served sandboxed with `nosniff`
+💨 Disappearing messages	Per-room timers (1 h → 30 days), tombstoned for everyone
+🔎 Search	Full-text across all rooms you can see (DMs stay private)
+✏️ Edit, delete, replies, threads-style quotes	Standard chat features
+✅ Read receipts	In DMs, with an opt-out that hides yours too
+📣 Announcement banner	Set by admins, shown to everyone
+✉️ Invite links	Open sign-up optional; expire after N days / M uses
+🛠️ Admin panel	Promote/demote admins, reset passwords, remove users, moderation
+📱 PWA + mobile-first UI	Dark / Black (OLED) / Light themes, accent colors, quick switcher (Ctrl+K), slash commands, `:emoji:` shortcuts
+🗄️ Nightly backups	Kept in `/var/backups`, verifiable with one command
+The app listens only on `127.0.0.1:6061` — nginx is the only front door. If UFW
+is active, the installer opens port 6060 for your LAN subnet only.
+---
+Commands
+After installing, there's a short `haven` command:
 ```bash
-sudo bash haven5.sh
+sudo haven status            # health, address, certificate expiry, backups, disk, DB integrity
+sudo haven backup            # take a backup now (nightly runs happen automatically)
+sudo haven backup --verify   # prove the newest backup can actually be restored
+sudo haven restore FILE      # restore from a backup file (validated before anything is touched)
+sudo haven regen-cert        # refresh the HTTPS cert after an IP change
+sudo haven uninstall         # remove the app — KEEPS accounts and messages
+sudo haven uninstall --purge # remove everything, including all data (final backup saved first)
 ```
-
-**3️⃣ Open it in your browser** 🌐
-
-```
-https://YOUR-SERVER-IP:6060
-```
-
-> 💡 Not sure of your IP? Run `hostname -I` on the server.
-
-The **first account you create becomes the admin** 👑
-
----
-
-## 🔐 Remove the browser warning (one time per device)
-
-Your browser may say the connection isn't trusted. That's normal: Haven makes its own certificate. Fix it once:
-
-1. Open `https://YOUR-SERVER-IP:6060/trust` 📱💻
-2. Tap **Download certificate**
-3. Follow the steps for your device (iPhone, Android, Windows, Mac, Linux)
-
-Now you'll get a padlock 🔒 and can **add Haven to your home screen** like a real app.
-
----
-
-## ✨ Everything Haven can do
-
-### 💬 Chatting
-- 📢 **Public rooms** for everyone
-- 🕵️ **Private rooms**: invite-only group chats
-- 🔐 **Direct messages**: one-to-one and end-to-end encrypted
-- ✏️ Edit and 🗑️ delete your messages
-- ↩️ **Replies** that quote the message
-- 😍 **Emoji reactions**
-- ⌨️ **Typing indicators** and ✅ **"Seen" receipts** in DMs
-- 🔔 **@mentions** that light up for the person you tag
-- 📝 **Drafts** saved for every chat
-
-### 🎨 Formatting (tap **Aa** next to the emoji button)
-- **Bold**, *italic*, <u>underline</u>, ~~strikethrough~~
-- `Inline code` and code blocks
-- 💬 Quotes, • bullet lists, 1. numbered lists
-- 🔗 Links and 🙈 spoilers (tap to reveal)
-- ⌨️ Shortcuts: `Ctrl+B`, `Ctrl+I`, `Ctrl+U`, `Ctrl+E`
-
-### 📎 Share anything
-- 🎤 **Voice messages**: tap the mic and talk
-- 🖼️ **Photos**: button, paste, or drag and drop
-- 📁 **Files** up to 25 MB
-- 🗳️ **Polls** with live results
-- 🔍 Photo gallery and file list for every chat
-
-### 🧠 Stay organised
-- 📌 **Pin** important messages
-- ⭐ **Save** messages for later
-- 🔎 **Search** across all your rooms
-- 🏷️ **Room topics**
-- 🔕 **Mute** noisy chats
-- ⏳ **Disappearing messages** (1 hour to 30 days)
-- 📣 **Announcement banner** from the admin
-
-### ⚡ Power moves
-- 🚀 **Ctrl+K**: jump to any room, person or setting
-- `/poll`  `/roll 2d6`  `/flip`  `/me`  `/shrug`  `/spoiler`  `/help`
-- `@name` suggests people, `:smile:` suggests emoji
-
-### 🎭 Make it yours
-- 🖼️ **Profile picture** and 💭 **status**
-- 🌙 Dark, ☀️ light, and ⚫ OLED-black themes
-- 🌈 Five accent colours
-- 🔤 Three text sizes and compact spacing
-- 🔊 Sounds and 🖥️ desktop notifications (optional)
-
-### 🛡️ Security
-- 🔒 **HTTPS everywhere**
-- 🕶️ **End-to-end encrypted DMs** with a security code you can compare
-- 🔑 Passwords stored hashed, never in plain text
-- 🚫 Admins **can't** read your DMs or private rooms
-- 🧼 Photo location data stripped automatically
-
-### 👑 For admins
-- 🎟️ **Invite links** with limited uses and expiry
-- 🚪 Open or close sign-ups
-- 🔧 Reset passwords, make admins, remove people
-- 📊 See how much space Haven is using
-
----
-
-## 🧰 Handy commands
-
-Run these on the server:
-
-| Command | What it does |
-|---|---|
-| 🩺 `sudo haven status` | Check Haven is running |
-| 💾 `sudo haven backup` | Back up everything now (it also backs up every night) |
-| ♻️ `sudo haven restore FILE` | Restore from a backup |
-| 🔄 `sudo haven regen-cert` | Fix the certificate if your server's IP changes |
-| 🗑️ `sudo haven uninstall` | Remove Haven but **keep** your data |
-| 💥 `sudo haven uninstall --purge` | Remove Haven **and** all data |
-| 🆘 `sudo haven-admin --reset-password NAME` | Help someone who's locked out |
-
----
-
-## ⬆️ Updating
-
-Download the newer script and run it again. Your accounts, messages and files are kept, and Haven makes a backup first. 🛟
-
+Other useful commands:
 ```bash
-sudo bash haven5.sh
+sudo journalctl -u haven -f          # live logs
+python3 /opt/haven/app.py --list-users
+sudo -u haven python3 /opt/haven/app.py --make-admin SOMEUSER
+sudo -u haven python3 /opt/haven/app.py --reset-password SOMEUSER
 ```
-
 ---
-
-## ⚠️ Good to know
-
-- 🏠 Haven is for **your own network**. Don't put it on the open internet. For remote access, use a private VPN like Tailscale.
-- 🔐 **Only DMs are end-to-end encrypted.** Rooms are protected by HTTPS, but the server can read them.
-- 🔑 If an admin resets someone's password, their **old DMs can't be read anymore**. That's how real encryption works.
-- 🎤 Voice messages need microphone permission in your browser.
-
+Security in 5.3
+Haven 5.3 keeps every feature of 5.0 but hardens the whole stack:
+App
+Passwords hashed with PBKDF2-SHA256 (310,000 rounds) and compared in constant time; existing accounts upgrade transparently on next login
+Rate limiting on login, registration, sends, uploads, searches and reactions
+Request body-size and content-type checks, control-character stripping
+Uploads are fully decoded/re-encoded before storage (strips metadata, kills malformed images), written atomically
+Sandboxed static serving (`Content-Security-Policy`, `X-Content-Type-Options: nosniff`)
+New headers: HSTS, `Cross-Origin-Opener-Policy`, `frame-ancestors 'none'`, `base-uri 'none'`
+SQLite hardened: WAL mode, busy timeouts, periodic checkpointing
+Expired invites and orphan files cleaned automatically
+Service (systemd)
+Runs as a dedicated `haven` user, never root
+`ProtectSystem=strict`, `ProtectHome`, `PrivateTmp`, `NoNewPrivileges`, `UMask=0077`
+Capability sets emptied, syscall filtering, restricted address families
+Memory, CPU and task limits; auto-restart with no restart-spam lockout
+Installer
+Syntax-checks its own generated code before installing — a broken file can never replace a working one (the previous version is kept as a fallback)
+Install lock prevents two installs racing
+Verifies Python version and required modules
+Port-in-use detection, disk-space awareness, clean rollback
+Backups
+Taken via SQLite's online backup API (no corruption, no downtime)
+Every backup runs `integrity_check`; `sudo haven backup --verify` confirms restore-ability
+Restores are validated before anything is replaced, and Haven is confirmed alive afterward
 ---
-
-## ❓ Quick help
-
-| Problem | Fix |
-|---|---|
-| 🌐 Page won't load | Run `sudo haven status` |
-| ⚠️ Browser warning | Open `/trust` and install the certificate |
-| 📍 Server's IP changed | Run `sudo haven regen-cert` |
-| 🙈 Forgot password | Ask an admin, or run `sudo haven-admin --reset-password NAME` |
-
+How the encryption works (DMs)
+On first sign-in, your browser generates an ECDH P-256 key pair.
+The private key is encrypted (AES-256-GCM) with a key derived from your password (PBKDF2, 250k iterations) and only that wrapped copy goes to the server.
+When you open a DM, both browsers derive a shared secret (ECDH → HKDF → AES-256-GCM).
+Messages, photos, voice notes and files are encrypted in your browser, before upload. The server stores opaque blobs.
+Tap the 🔒 icon in any DM to see a security code — compare it with the other person to be sure nobody is intercepting the chat.
+Channel messages are not end-to-end encrypted (they're stored so everyone in the room — and the admin panel — can see them), but the entire transport is HTTPS with your own private CA.
 ---
-
-Made with ❤️ for people who want a chat that's **theirs**.
+File layout
+Path	What it is
+`/opt/haven/app.py`	The application (single file, Python/Flask)
+`/var/lib/haven/`	Database, uploads, avatars, secret key (mode `700`, owner `haven`)
+`/etc/haven/tls/`	Your private CA and server certificate
+`/etc/nginx/conf.d/haven.conf`	The nginx front door (port 6060)
+`/usr/local/bin/haven`	The short `haven` command
+`/var/backups/haven-*.tar.gz`	Nightly backups (14 kept)
+`/etc/systemd/system/haven*.service` / `.timer`	Service units
+---
+Requirements
+Ubuntu 22.04+ / Debian 12 (any distro will try anyway; warnings will tell you)
+Root via `sudo`
+A network port free on 6060 (HTTPS) and 6061 (internal, localhost only)
+Everything else is installed for you.
+---
+Uninstall
+```bash
+sudo haven uninstall          # removes the app, KEEPS your data
+sudo haven uninstall --purge  # removes everything (a final backup is saved first)
+```
+Reinstalling later brings all accounts and messages back.
+---
+License
+Do whatever you want with it — it's yours. Runs on your hardware, answers to nobody else.
+---
+Haven 5.3 — your chat, on your machine.
